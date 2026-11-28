@@ -5,7 +5,7 @@ date: 2026-11-29
 category: ai-u-praksi
 image: /assets/images/2026-11-28-digitalni-elektro-inzenjer.svg
 read_time: 8
-description: "Jedan prompt, jedan agent, i kompletan elektroniski projekat za noćno svjetlo."
+description: "Jedan prompt, jedan agent, i kompletan elektronski projekat za noćno svjetlo."
 tags: [ai-agenti]
 ---
 
