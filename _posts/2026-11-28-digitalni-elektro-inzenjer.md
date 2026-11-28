@@ -1,11 +1,11 @@
 ---
 layout: post
-title: "Digitalni inžinjer elektronike: jedan prompt, jedan agent, kompletan KiCad projekat noćnog svjetla"
+title: "Može li AI izraditi elektronsku šemu i ploču bez greške?"
 date: 2026-11-28
 category: ai-u-praksi
 image: /assets/images/2026-11-28-digitalni-elektro-inzenjer.svg
 read_time: 9
-description: "Jedan detaljan prompt dao je agentu cijeli KiCad projekat noćnog svjetla. Evo prompta, rezultata i onoga što od njega morate provjeriti sami."
+description: "Jedan prompt, jedan agent, kompletan KiCad projekat noćnog svjetla. Evo prompta, rezultata i onoga što morate provjeriti sami."
 tags: [ai-agenti]
 ---
 
