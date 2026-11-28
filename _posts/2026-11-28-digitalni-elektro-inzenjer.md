@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "Digitalni elektro inženjer: jedan prompt, jedan agent, kompletan KiCad projekat noćnog svjetla"
+title: "Digitalni inžinjer elektronike: jedan prompt, jedan agent, kompletan KiCad projekat noćnog svjetla"
 date: 2026-11-28
 category: ai-u-praksi
 image: /assets/images/2026-11-28-digitalni-elektro-inzenjer.svg
@@ -106,7 +106,7 @@ Ovo nije tvrdnja da je dizajn ispravan ili testiran. Nije ni mjerenje modela Gem
 Prompt je kopiran bez izmjena.
 
 ````markdown
-Ponašaj se kao iskusni inženjer elektronike. Tvoj zadatak je da **stvarno napraviš kompletan KiCad projekat** (šemu i PCB) spreman za proizvodnju. Ne opisuj samo šta bi trebalo uraditi – napravi datoteke.
+Ponašaj se kao iskusni inžinjer elektronike. Tvoj zadatak je da **stvarno napraviš kompletan KiCad projekat** (šemu i PCB) spreman za proizvodnju. Ne opisuj samo šta bi trebalo uraditi – napravi datoteke.
 
 **Projekat:** noćno LED svjetlo koje se napaja preko USB-C (5 V) i polako "diše" (LED-ice se postepeno pale i gase), uz kapacitivno dugme na dodir za uključivanje i isključivanje.
 
