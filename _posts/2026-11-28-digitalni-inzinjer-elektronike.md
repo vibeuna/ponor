@@ -4,7 +4,7 @@ title: "Može li AI izraditi elektronsku šemu i ploču bez greške?"
 date: 2026-11-28
 category: ai-u-praksi
 image: /assets/images/2026-11-28-digitalni-elektro-inzenjer.svg
-read_time: 9
+read_time: 8
 description: "Jedan prompt, jedan agent, kompletan KiCad projekat noćnog svjetla. Evo prompta, rezultata i onoga što morate provjeriti sami."
 tags: [ai-agenti]
 ---
@@ -21,31 +21,11 @@ Prompt ima uvodni pasus i devet odjeljaka. Uvod zadaje ulogu i cilj: agent mora 
 
 Sljedeća dva odjeljka su pravila čitljivosti za šemu i za natpise na pločici (silkscreen): tekst se ne preklapa, svuda je vodoravan, razmaci su zadati u milimetrima. Zatim dolaze opšta pravila rasporeda i vizuelna provjera: agent mora izvesti slike, otvoriti ih, pogledati i ponavljati dok se ništa ne preklapa. Pravila za PCB zadaju dvoslojnu pločicu otprilike 40×30 mm, četiri montažne rupe, širine vodova (napajanje najmanje 0,5 mm, signali 0,25 mm) i pravila izrade za JLCPCB ili PCBWay, s najmanjim vodom i razmakom od 0,15 mm i najmanjom via (provodnik između slojeva) od 0,3 mm. Posljednja dva odjeljka donose stablo isporuke s uslovima za završetak i pravilo "ne izmišljaj podatke": raspored pinova mora se provjeriti u datasheet-ovima (tehničkim listovima proizvođača) uz navedene izvore, a sve neprovjereno na hardveru mora biti označeno.
 
-Cijeli prompt nalazi se na kraju teksta.
-
-## Kako ponoviti postupak
-
-1. Instalirajte KiCad. Prompt traži verziju 8 ili noviju, a ovdje je korišten KiCad 10.0 (stabilno izdanje u trenutku pisanja je 10.0.8). Provjerite da je `kicad-cli` dostupan iz terminala.
-2. Odaberite agenta. Ponor je koristio Google Antigravity s modelom Gemini 4 Neon, postavka Medium. Prema Googleu Neon je u Antigravityju dostupan pretplatnicima Google AI Pro i Ultra. Agent mora imati terminal i pristup datotekama. Prompt traži i da agent otvori slike i pregleda ih; da li je Neon to stvarno uradio, Ponor nije provjerio.
-3. Zalijepite prompt s kraja teksta.
-4. Pričekajte da agent završi, pa otvorite izlaz. Trajanje i cijena ove sesije nisu mjereni.
+Prompt traži da agent sam instalira KiCad ako ga nema. Prema Googleu Neon je u Antigravityju dostupan pretplatnicima Google AI Pro i Ultra. Trajanje i cijena ove sesije nisu mjereni. Prompt traži i da agent otvori izvezene slike i pregleda ih; je li Neon to stvarno uradio, Ponor nije provjerio.
 
 Urednik je prompt napisao kao niz provjerljivih pravila i uslova za završetak ("ERC: 0 grešaka", "0 nepovezanih"). Ideja je da agent tako može sam utvrditi je li gotov: fraza "napravi dobar raspored" nema takav test, a "razmak najmanje 1,27 mm" ima. Zato je traženo i da izveze slike i pregleda ih, jer se pravilo o preklapanju teksta može provjeriti samo pogledom na rezultat. To je urednikovo obrazloženje, ne rezultat testa. Test pokazuje i njegovu granicu: na donjoj strani pločice preklapanje je ostalo.
 
-Provjere možete ponoviti sami. Pokrenite ih iz foldera `nocno-svjetlo/` i rezultate pišite u poseban folder, ne preko agentovih izvještaja:
-
-```
-mkdir -p provjera/gerber
-kicad-cli sch erc --output provjera/erc.txt --exit-code-violations kicad/nocno-svjetlo.kicad_sch
-kicad-cli pcb drc --output provjera/drc.txt --schematic-parity --exit-code-violations kicad/nocno-svjetlo.kicad_pcb
-kicad-cli pcb export gerbers --output provjera/gerber/ kicad/nocno-svjetlo.kicad_pcb
-kicad-cli pcb export drill --output provjera/gerber/ kicad/nocno-svjetlo.kicad_pcb
-kicad-cli pcb export pos --format csv --output provjera/pozicije.csv kicad/nocno-svjetlo.kicad_pcb
-```
-
-Ponor ove naredbe nije pokrenuo, jer na njegovom računaru nema `kicad-cli`. Opcije su preuzete iz [dokumentacije za `kicad-cli` 10.0](https://docs.kicad.org/10.0/en/cli/cli.html) i nisu provjerene u KiCadu 8. Prompt je tražio i PNG šeme, a izvoz šeme u PNG `kicad-cli` ne nudi: za šemu postoje bom, dxf, hpgl, netlist, pdf, ps, python-bom i svg. Slike pločice u PNG formatu dolaze iz naredbe `kicad-cli pcb render`, ili iz pretvorbe SVG-a odnosno PDF-a. U isporuci je zato samo `sema.pdf`.
-
-Poslije toga otvorite `.kicad_sch` i `.kicad_pcb` u KiCadu i pogledajte šemu, pločicu odozgo i 3D prikaz. Pročitajte `DIZAJN.md` uz datasheet-ove.
+Cijeli prompt nalazi se na kraju teksta.
 
 ## Šta je agent isporučio
 
@@ -84,6 +64,21 @@ Izvještaji `erc.txt` i `drc.txt` su agentove datoteke: ERC prijavljuje 0 greša
 ## Šta morate provjeriti sami
 
 **ERC i DRC nisu test sklopa.** [Priručnik za ERC](https://docs.kicad.org/10.0/en/eeschema/eeschema.html) kaže da provjera ne otkriva sve greške, a kvalitet joj zavisi od električnih tipova pinova u simbolu. DRC provjerava pločicu prema postavkama i mreži veza ([priručnik za DRC](https://docs.kicad.org/10.0/en/pcbnew/pcbnew.html)). Nijedna ne govori da će LED-ice "disati". Uz to, agentov ERC ima dvije isključene provjere, a DRC sedam, među njima provjeru `courtyard` zona i provjeru usklađenosti footprinta sa simbolom. Pročitajte koje su i zašto.
+
+ERC i DRC možete sami ponovo pokrenuti, a izvoze ponoviti. Pokrenite naredbe iz foldera `nocno-svjetlo/` i rezultate pišite u poseban folder, ne preko agentovih izvještaja:
+
+```
+mkdir -p provjera/gerber
+kicad-cli sch erc --output provjera/erc.txt --exit-code-violations kicad/nocno-svjetlo.kicad_sch
+kicad-cli pcb drc --output provjera/drc.txt --schematic-parity --exit-code-violations kicad/nocno-svjetlo.kicad_pcb
+kicad-cli pcb export gerbers --output provjera/gerber/ kicad/nocno-svjetlo.kicad_pcb
+kicad-cli pcb export drill --output provjera/gerber/ kicad/nocno-svjetlo.kicad_pcb
+kicad-cli pcb export pos --format csv --output provjera/pozicije.csv kicad/nocno-svjetlo.kicad_pcb
+```
+
+Ponor ove naredbe nije pokrenuo, jer na njegovom računaru nema `kicad-cli`. Opcije su preuzete iz [dokumentacije za `kicad-cli` 10.0](https://docs.kicad.org/10.0/en/cli/cli.html) i nisu provjerene u KiCadu 8. Prompt je tražio i PNG šeme, a izvoz šeme u PNG `kicad-cli` ne nudi: za šemu postoje bom, dxf, hpgl, netlist, pdf, ps, python-bom i svg. Slike pločice u PNG formatu dolaze iz naredbe `kicad-cli pcb render`, ili iz pretvorbe SVG-a odnosno PDF-a. U isporuci je zato samo `sema.pdf`.
+
+Zatim otvorite `.kicad_sch` i `.kicad_pcb` u KiCadu i pogledajte šemu, pločicu odozgo, odozdo i 3D prikaz.
 
 **Zip za narudžbu je nepotpun.** Folder `gerber/` ima 13 stavki, računajući sam zip. `nocno-svjetlo-gerber.zip` sadrži samo 3 (mapu bušenja, datoteku bušenja i `.gbrjob`). Devet slojeva (bakar, maska, silkscreen, paste, rub pločice) leži odvojeno u istom folderu. Prompt je tražio zip za narudžbu. Otvorite zip prije narudžbe.
 
