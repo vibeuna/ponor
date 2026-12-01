@@ -1,0 +1,440 @@
+---
+layout: default
+title: "Kako se tekst dijeli na tokene"
+description: "Upišite rečenicu i pogledajte kako se lomi na tokene. Pojednostavljena ilustracija u pregledniku, ne stvarni tokenizator."
+permalink: /igraonica/tokeni/
+---
+<style>
+    .tok-wrap { max-width: 64rem; margin: 0 auto; }
+    .tok-lead { font-size: 1.0625rem; line-height: 1.7; color: #44403C; margin: 0; }
+    html.dark .tok-lead { color: #D6D3D1; }
+    .tok-banner {
+        margin: 0 0 1.25rem;
+        padding: 0.85rem 1rem;
+        border-radius: 0.9rem;
+        background: #FBF6EF;
+        border: 1px solid #E7D3B0;
+    }
+    .tok-banner strong { color: #92400E; }
+    .tok-banner p { margin: 0; color: #44403C; font-size: 0.95rem; line-height: 1.55; }
+    html.dark .tok-banner { background: #292524; border-color: #44403C; }
+    html.dark .tok-banner strong { color: #FDBA74; }
+    html.dark .tok-banner p { color: #D6D3D1; }
+    .tok-card {
+        background: #fff;
+        border: 1px solid #E7E5E4;
+        border-radius: 1rem;
+        padding: 1rem;
+    }
+    html.dark .tok-card { background: #292524; border-color: #44403C; }
+    @media (min-width: 640px) { .tok-card { padding: 1.25rem 1.35rem 1.35rem; } }
+    .tok-label {
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #78716C;
+        margin: 0 0 0.5rem;
+    }
+    .tok-pieces-label { margin-top: 1rem; }
+    html.dark .tok-label { color: #A8A29E; }
+    .tok-examples { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1rem; }
+    .tok-example, .tok-clear {
+        font-family: Inter, system-ui, sans-serif;
+        cursor: pointer;
+        border: 1px solid #E7E5E4;
+        background: #FAF9F6;
+        color: #1C1917;
+        border-radius: 0.75rem;
+        text-align: left;
+        padding: 0.55rem 0.8rem;
+        font-size: 0.95rem;
+        line-height: 1.4;
+        min-height: 44px;
+    }
+    .tok-example:hover, .tok-clear:hover { border-color: #B45309; }
+    .tok-example[aria-pressed="true"] {
+        border-color: #B45309;
+        background: rgba(180, 83, 9, 0.1);
+        box-shadow: inset 3px 0 0 #B45309;
+    }
+    html.dark .tok-example, html.dark .tok-clear {
+        background: #1C1917;
+        border-color: #44403C;
+        color: #FAF9F6;
+    }
+    html.dark .tok-example[aria-pressed="true"] {
+        background: rgba(180, 83, 9, 0.22);
+        border-color: #B45309;
+        color: #FAF9F6;
+    }
+    .tok-field { display: block; min-width: 0; }
+    .tok-field span {
+        display: block;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #1C1917;
+        margin-bottom: 0.35rem;
+    }
+    html.dark .tok-field span { color: #FAF9F6; }
+    .tok-field textarea {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+        font: inherit;
+        font-size: 1rem;
+        line-height: 1.5;
+        color: #1C1917;
+        background: #FAF9F6;
+        border: 1px solid #E7E5E4;
+        border-radius: 0.75rem;
+        padding: 0.7rem 0.8rem;
+        min-height: 6.5rem;
+        resize: vertical;
+    }
+    html.dark .tok-field textarea {
+        color: #FAF9F6;
+        background: #1C1917;
+        border-color: #44403C;
+    }
+    .tok-example:focus-visible,
+    .tok-clear:focus-visible,
+    .tok-field textarea:focus-visible,
+    .tok-check input:focus-visible {
+        outline: 2px solid #B45309;
+        outline-offset: 2px;
+    }
+    html.dark .tok-example:focus-visible,
+    html.dark .tok-clear:focus-visible,
+    html.dark .tok-field textarea:focus-visible,
+    html.dark .tok-check input:focus-visible {
+        outline-color: #FDBA74;
+    }
+    .tok-hint, .tok-legend, .tok-truncated {
+        margin: 0.45rem 0 0;
+        font-size: 0.8125rem;
+        line-height: 1.45;
+        color: #78716C;
+    }
+    html.dark .tok-hint, html.dark .tok-legend, html.dark .tok-truncated { color: #A8A29E; }
+    .tok-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.65rem 1rem;
+        margin-top: 0.75rem;
+    }
+    .tok-clear { font-weight: 600; }
+    .tok-check {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        min-height: 44px;
+        cursor: pointer;
+        font-size: 0.95rem;
+        color: #1C1917;
+    }
+    html.dark .tok-check { color: #FAF9F6; }
+    .tok-check input {
+        width: 1.15rem;
+        height: 1.15rem;
+        accent-color: #B45309;
+        flex: 0 0 auto;
+    }
+    .tok-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.5rem;
+        margin: 1rem 0 0.85rem;
+    }
+    .tok-stat {
+        background: #FAF9F6;
+        border: 1px solid #E7E5E4;
+        border-radius: 0.8rem;
+        padding: 0.55rem 0.4rem 0.65rem;
+        text-align: center;
+        min-width: 0;
+    }
+    html.dark .tok-stat { background: #1C1917; border-color: #44403C; }
+    .tok-stat dt {
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #78716C;
+        margin: 0;
+    }
+    html.dark .tok-stat dt { color: #A8A29E; }
+    .tok-stat dd {
+        margin: 0.2rem 0 0;
+        font-size: 1.45rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: #1C1917;
+        line-height: 1.1;
+    }
+    html.dark .tok-stat dd { color: #FAF9F6; }
+    .tok-chips { min-width: 0; }
+    .tok-flow {
+        list-style: none;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 0.45rem 0.35rem;
+        margin: 0;
+        padding: 0.15rem 0 0;
+    }
+    .tok-group {
+        list-style: none;
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 0.15rem;
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+        border-radius: 0.85rem;
+        background: transparent;
+    }
+    .tok-group.is-split {
+        padding: 0.15rem;
+        background: rgba(28, 25, 23, 0.04);
+    }
+    html.dark .tok-group.is-split { background: rgba(250, 249, 246, 0.06); }
+    .tok-group.is-mark { background: transparent; padding: 0; }
+    .tok-chip {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        max-width: 100%;
+        box-sizing: border-box;
+        min-width: 2.1rem;
+        border: 1px solid transparent;
+        border-radius: 0.7rem;
+        padding: 0.38rem 0.62rem;
+        text-align: center;
+    }
+    .tok-piece {
+        font-weight: 600;
+        font-size: 1rem;
+        line-height: 1.3;
+        overflow-wrap: anywhere;
+    }
+    .tok-num {
+        display: none;
+        margin-top: 0.12rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.2;
+    }
+    #tok.tok-show-ids .tok-num { display: block; }
+    .tok-chip[data-tone="0"] { background: #FEF3C7; color: #78350F; border-color: #F6D58A; }
+    .tok-chip[data-tone="1"] { background: #FFEDD5; color: #7C2D12; border-color: #FDBA74; }
+    .tok-chip[data-tone="2"] { background: #FCE7F3; color: #831843; border-color: #F9A8D4; }
+    .tok-chip[data-tone="3"] { background: #EDE9FE; color: #4C1D95; border-color: #C4B5FD; }
+    .tok-chip[data-tone="4"] { background: #DBEAFE; color: #1E3A8A; border-color: #93C5FD; }
+    .tok-chip[data-tone="5"] { background: #D1FAE5; color: #064E3B; border-color: #6EE7B7; }
+    .tok-chip[data-tone="6"] { background: #E0E7FF; color: #312E81; border-color: #A5B4FC; }
+    .tok-chip[data-tone="mark"] { background: #F5F5F4; color: #44403C; border-color: #D6D3D1; }
+    html.dark .tok-chip[data-tone="0"] { background: #451A03; color: #FDE68A; border-color: #92400E; }
+    html.dark .tok-chip[data-tone="1"] { background: #431407; color: #FFEDD5; border-color: #C2410C; }
+    html.dark .tok-chip[data-tone="2"] { background: #500724; color: #FBCFE8; border-color: #9D174D; }
+    html.dark .tok-chip[data-tone="3"] { background: #2E1065; color: #DDD6FE; border-color: #6D28D9; }
+    html.dark .tok-chip[data-tone="4"] { background: #172554; color: #DBEAFE; border-color: #1D4ED8; }
+    html.dark .tok-chip[data-tone="5"] { background: #022C22; color: #A7F3D0; border-color: #047857; }
+    html.dark .tok-chip[data-tone="6"] { background: #1E1B4B; color: #C7D2FE; border-color: #4338CA; }
+    html.dark .tok-chip[data-tone="mark"] { background: #44403C; color: #FAF9F6; border-color: #78716C; }
+    .tok-empty { margin: 0.25rem 0 0; color: #78716C; }
+    html.dark .tok-empty { color: #A8A29E; }
+    .tok-compare-intro { margin: 1.35rem 0 0.7rem; }
+    .tok-compare-intro h2 {
+        font-family: Merriweather, Georgia, serif;
+        font-size: 1.25rem;
+        margin: 0 0 0.4rem;
+        color: #1C1917;
+    }
+    html.dark .tok-compare-intro h2 { color: #FAF9F6; }
+    .tok-compare-intro p, .tok-summary {
+        margin: 0;
+        color: #44403C;
+        line-height: 1.6;
+        font-size: 0.95rem;
+    }
+    html.dark .tok-compare-intro p, html.dark .tok-summary { color: #D6D3D1; }
+    .tok-compare {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+        margin-top: 0.75rem;
+    }
+    .tok-col {
+        min-width: 0;
+        border: 1px solid #E7E5E4;
+        border-radius: 0.9rem;
+        padding: 0.85rem;
+        background: #FAF9F6;
+    }
+    html.dark .tok-col { border-color: #44403C; background: #1C1917; }
+    .tok-col-lang {
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #78716C;
+        margin: 0 0 0.35rem;
+    }
+    html.dark .tok-col-lang { color: #A8A29E; }
+    .tok-col-sentence {
+        margin: 0 0 0.65rem;
+        font-weight: 600;
+        color: #1C1917;
+        line-height: 1.45;
+        overflow-wrap: anywhere;
+    }
+    html.dark .tok-col-sentence { color: #FAF9F6; }
+    .tok-col-stats {
+        margin: 0.65rem 0 0;
+        font-size: 0.85rem;
+        line-height: 1.4;
+        color: #92400E;
+        font-weight: 600;
+    }
+    html.dark .tok-col-stats { color: #FDBA74; }
+    .tok-summary { margin-top: 0.75rem; }
+    .tok-more { margin-top: 1.75rem; }
+    .tok-more h2 {
+        font-family: Merriweather, Georgia, serif;
+        font-size: 1.35rem;
+        margin: 0 0 0.6rem;
+        color: #1C1917;
+    }
+    html.dark .tok-more h2 { color: #FAF9F6; }
+    .tok-more p { margin: 0 0 0.8rem; line-height: 1.7; color: #44403C; }
+    html.dark .tok-more p { color: #D6D3D1; }
+    .tok-more a { color: #B45309; text-underline-offset: 2px; }
+    html.dark .tok-more a { color: #FDBA74; }
+    .tok-sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+    @media (min-width: 720px) {
+        .tok-compare { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 719px) {
+        .tok-stat dd { font-size: 1.25rem; }
+        /* The site's back-to-top button sits at the bottom right. */
+        .tok-card { padding-right: 3.4rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .tok-example, .tok-clear, .tok-field textarea, .tok-chip {
+            transition: none;
+        }
+    }
+</style>
+
+<section id="main-content" class="pt-10 pb-4 px-4 sm:px-6 lg:px-8">
+    <div class="tok-wrap">
+        <nav aria-label="Putanja" class="mb-6">
+            <ol class="flex flex-wrap items-center gap-2 text-sm text-stone dark:text-[#A8A29E]">
+                <li><a href="/" class="hover:text-coffee transition-colors">Početna</a></li>
+                <li aria-hidden="true"><span class="opacity-40">›</span></li>
+                <li class="text-ink font-medium">Igraonica</li>
+            </ol>
+        </nav>
+        <h1 class="text-3xl md:text-4xl font-bold text-ink leading-tight mb-4">Kako se tekst dijeli na tokene</h1>
+        <p class="tok-lead">Token je komad teksta koji jezički model uzima odjednom. To može biti cijela česta riječ, dio rjeđe riječi, jedno slovo ili znak interpunkcije. Model broji tokene, i od tog broja zavise cijena poziva i koliko teksta stane u jedan odgovor.</p>
+    </div>
+</section>
+
+<section class="pb-16 px-4 sm:px-6 lg:px-8">
+    <div class="tok-wrap" id="tok">
+        <div class="tok-banner">
+            <p><strong>Ovo je pojednostavljena ilustracija, ne stvarni tokenizator.</strong> Komade pravi kratko pravilo u ovom pregledniku: česte riječi ostaju cijele, rjeđe se lome na kratke slogove, a slova č, ć, š, ž i đ u takvoj riječi postaju poseban komad. Ništa se ne šalje na server i nijedan model se ne preuzima.</p>
+        </div>
+
+        <div class="tok-card">
+            <p class="tok-label" id="tok-examples-label">Primjeri</p>
+            <div class="tok-examples" id="tok-examples" role="group" aria-labelledby="tok-examples-label"></div>
+
+            <label class="tok-field" for="tok-input">
+                <span>Upišite tekst</span>
+                <textarea id="tok-input" rows="3" lang="bs" maxlength="400" autocomplete="off" aria-describedby="tok-hint" placeholder="npr. Vrabac je sletio na granu."></textarea>
+            </label>
+            <p class="tok-hint" id="tok-hint">Razmaci ulaze u broj znakova. Nisu poseban komad. Najviše 400 znakova.</p>
+
+            <div class="tok-actions">
+                <button type="button" class="tok-clear" id="tok-clear">Obriši</button>
+                <label class="tok-check" for="tok-ids">
+                    <input type="checkbox" id="tok-ids">
+                    <span>Prikaži izmišljene brojeve</span>
+                </label>
+            </div>
+
+            <dl class="tok-stats">
+                <div class="tok-stat">
+                    <dt>Tokena</dt>
+                    <dd id="tok-count">0</dd>
+                </div>
+                <div class="tok-stat">
+                    <dt>Znakova</dt>
+                    <dd id="tok-chars">0</dd>
+                </div>
+                <div class="tok-stat">
+                    <dt>Prosjek</dt>
+                    <dd id="tok-avg">—</dd>
+                </div>
+            </dl>
+            <p class="tok-hint">Prosjek je broj znakova podijeljen brojem tokena.</p>
+
+            <p class="tok-label tok-pieces-label" id="tok-chips-label">Komadi</p>
+            <div id="tok-chips" aria-labelledby="tok-chips-label">
+                <p class="tok-empty">Upišite tekst ili kliknite primjer. Komadi će se pojaviti ovdje.</p>
+            </div>
+            <p class="tok-truncated" id="tok-truncated" hidden>Prikazano je prvih 400 znakova.</p>
+            <p class="tok-legend">Isti komad uvijek ima istu boju. Boja je samo pomoć: slova na komadu su ono što se broji. Sivi komad je interpunkcija.</p>
+            <p class="tok-sr" id="tok-live" aria-live="polite" aria-atomic="true"></p>
+            <p id="tok-fallback">Učitavanje igraonice… Ako ova rečenica ostane, preglednik nije pokrenuo skriptu stranice.</p>
+
+            <div class="tok-compare-intro">
+                <h2>Ista rečenica, dva jezika</h2>
+                <p>Ista poruka, napisana na bosanskom i na engleskom, prolazi kroz isto pravilo. Bosanske riječi rjeđe stoje na malom spisku cijelih riječi, a kvačice dodaju komade.</p>
+            </div>
+            <div class="tok-compare">
+                <div class="tok-col" id="tok-compare-bs" lang="bs">
+                    <p class="tok-col-lang">Bosanski</p>
+                    <p class="tok-col-sentence">Đaci čitaju knjige u čitaonici.</p>
+                    <div class="tok-col-chips"></div>
+                    <p class="tok-col-stats"></p>
+                </div>
+                <div class="tok-col" id="tok-compare-en" lang="en">
+                    <p class="tok-col-lang">Engleski</p>
+                    <p class="tok-col-sentence">Students read books in the reading room.</p>
+                    <div class="tok-col-chips"></div>
+                    <p class="tok-col-stats"></p>
+                </div>
+            </div>
+            <p class="tok-summary" id="tok-compare-summary">Brojeve za ovaj okvir ispisuje skripta stranice.</p>
+        </div>
+
+        <div class="tok-more">
+            <h2>Šta ovo jeste, a šta nije</h2>
+            <p>Pravilo samo liči na byte-pair encoding. Razdvoji razmake i interpunkciju. Riječ sa spiska čestih riječi ostane cijela, čak i kad ima kvačicu, kao „šta“. Ostale riječi lome se na kratke slogove iz drugog, manjeg spiska. Slova č, ć, š, ž i đ u takvoj riječi postanu poseban komad, pa ista riječ s kvačicom ima više komada. Spisak je kratak i ručno napisan. Pravi tokenizator ima desetine hiljada komada naučenih iz teksta i istu rečenicu podijelio bi drugačije.</p>
+            <p>Broj ispod komada, kad ga uključite, izmišljen je. Isti komad uvijek dobije isti broj. Time se vidi da token ima i identitet, ne samo slova koja vidite.</p>
+            <p>Više o pojmu: <a href="/rjecnik/token/">token</a>, <a href="/rjecnik/tokenizacija/">tokenizacija</a> i članak <a href="/clanci/sta-je-llm/">Šta je LLM i kako radi?</a> Rečenica iz okvira iznad stoji i u članku <a href="/clanci/sta-je-llm-token/">Šta je LLM token i kako radi tokenizacija?</a>, uz brojeve iz pravih tokenizatora.</p>
+        </div>
+    </div>
+</section>
+
+<script src="{{ '/assets/js/tokeni.js' | relative_url }}"></script>
