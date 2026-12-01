@@ -22,6 +22,9 @@ layout: default
             {% if page.term_slug == "mehanizam-paznje" or page.term_slug == "transformer" %}
             <p>Na rečenici se to može vidjeti u <a href="/igraonica/paznja/">igraonici pažnje</a>: klik na riječ crta lukove prema ostalim riječima. Ilustracija je pojednostavljena i ne dolazi iz stvarnog modela.</p>
             {% endif %}
+            {% if page.term_slug == "token" %}
+            <p>Kako se rečenica lomi na komade možete vidjeti u <a href="/igraonica/tokeni/">igraonici tokena</a>. Ilustracija je pojednostavljena i nije stvarni tokenizator.</p>
+            {% endif %}
         </div>
 
         {% if page.related and page.related.size > 0 %}
