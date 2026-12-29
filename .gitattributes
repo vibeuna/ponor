@@ -5,3 +5,8 @@
 *.jpg binary
 *.jpeg binary
 *.webp binary
+*.wasm binary
+*.gz binary
+*.onnx binary
+*.tzf binary
+*.tpar binary
