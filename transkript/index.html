@@ -1,7 +1,7 @@
 ---
 layout: default
 title: "Govor u tekst"
-description: "Snimite ili učitajte govor i dobijte prepis na bosanskom (te po izboru na hrvatskom ili srpskom, latinica). Prepoznavanje radi u pregledniku — snimak ne napušta vaš uređaj."
+description: "Snimite ili učitajte govor, dobićete prepis na bosanskom (te po izboru na hrvatskom ili srpskom, latinica). Prepoznavanje radi u pregledniku — snimak ne napušta vaš uređaj."
 permalink: /transkript/
 ---
 <style>
@@ -149,7 +149,7 @@ permalink: /transkript/
             </ol>
         </nav>
         <h1 class="text-3xl md:text-4xl font-bold text-ink leading-tight mb-4">Govor u tekst</h1>
-        <p class="trx-lead">Snimite govor mikrofonom ili učitajte zvučnu datoteku i dobijte prepis s interpunkcijom. Zadani jezik prepisa je bosanski. Model prepoznavanja govora radi u vašem pregledniku, bez servera i bez API ključeva.</p>
+        <p class="trx-lead">Snimite govor mikrofonom ili učitajte zvučnu datoteku, dobićete prepis s interpunkcijom. Zadani jezik prepisa je bosanski. Model prepoznavanja govora radi u vašem pregledniku, bez servera i bez API ključeva.</p>
     </div>
 </section>
 
@@ -161,7 +161,7 @@ permalink: /transkript/
 
         <div id="trx-app">
             <div class="trx-banner">
-                <p><strong>Vaš snimak ne napušta uređaj.</strong> Ni mikrofonski zapis ni datoteka se ne šalju na ponor.ba niti vanjskim uslugama. Model (oko 36&nbsp;MB) preuzima se jednom s ove stranice i ostaje u pregledniku; prepis nastaje lokalno na vašem računaru ili telefonu.</p>
+                <p><strong>Vaš snimak ne napušta vaš uređaj.</strong> Ni mikrofonski zapis ni datoteka se ne šalju na ponor.ba niti vanjskim uslugama. Model (oko 36&nbsp;MB) preuzima se jednom s ove stranice i ostaje u pregledniku; prepis nastaje lokalno na vašem računaru ili telefonu.</p>
             </div>
 
             <div class="trx-card">
@@ -199,16 +199,7 @@ permalink: /transkript/
             </div>
 
             <div class="trx-more">
-                <h2>Šta ovo jeste, a šta nije</h2>
-                <p>Ovo je praktičan alat za prepisivanje govora. Zadani jezik je bosanski; po potrebi možete odabrati hrvatski ili srpski (latinica). Radi na biblioteci otvorenog koda <a href="https://github.com/dkaraush/tinyasr" rel="noopener">TinyASR</a> (Apache&nbsp;2.0, Telegram). Kvalitet zavisi od mikrofona, pozadinske buke i dužine snimka; nije zamjena za profesionalni studio ili ljudsku korekturu.</p>
-                <p>Verzija&nbsp;1: nema sažimanja, prevođenja niti drugih AI koraka — samo prepis.</p>
-                <ul>
-                    <li>Snimak se pretvara u mono 16&nbsp;kHz prije prepoznavanja (uobičajen standard za ovakve modele).</li>
-                    <li>Prvi put se preuzimaju WASM modul i jezički paket; preglednik ih može zadržati u predmemoriji da ih sljedeći put ne preuzima iznova.</li>
-                    <li>Brže izvođenje s više niti traži <em>cross-origin isolation</em>. Na GitHub Pagesu to omogućava radni servis (service worker) u podmapi <code>/transkript/</code>; pri prvom posjetu stranica se može jednom osvježiti. Bez toga prepis i dalje radi, samo na jednoj niti.</li>
-                    <li>Mikrofon traži dozvolu u pregledniku. Ako snimanje „šuti”, probajte drugi ulaz ili učitajte gotovu datoteku.</li>
-                </ul>
-                <p class="trx-license">TinyASR © dkaraush / Telegram, licenca <a href="/assets/tinyasr/LICENSE.txt">Apache License 2.0</a>. Ponor.ba nije autor TinyASR-a; samo hostuje potrebne datoteke za ovu stranicu.</p>
+                <p class="trx-license"><a href="https://github.com/dkaraush/tinyasr" rel="noopener">TinyASR</a> © dkaraush / Telegram, licenca <a href="/assets/tinyasr/LICENSE.txt">Apache License 2.0</a>. Ponor.ba nije autor TinyASR-a; samo hostuje potrebne datoteke za ovu stranicu.</p>
             </div>
         </div>
     </div>
